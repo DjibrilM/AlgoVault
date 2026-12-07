@@ -176,7 +176,7 @@ export function DatePicker({
           type="button"
           onClick={handleToggle}
           aria-expanded={isOpen}
-          className="h-10 flex-1 min-w-0 rounded-xl bg-[#131315] hover:bg-[#17171A] px-3.5 flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer text-left"
+          className="h-11 flex-1 min-w-0 rounded-xl squircle border border-white/[0.09] bg-[#131315] hover:border-white/[0.15] px-4 flex items-center justify-between gap-3 text-xs transition-all cursor-pointer text-left"
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <CalendarIcon className="h-3.5 w-3.5 text-[#737373] shrink-0" />
@@ -208,7 +208,7 @@ export function DatePicker({
             onClick={() => onChange('')}
             aria-label="Clear deadline"
             title="Clear deadline"
-            className="h-10 w-10 rounded-xl bg-[#131315] hover:bg-[#17171A] flex items-center justify-center text-[#737373] hover:text-white transition-colors cursor-pointer shrink-0"
+            className="h-11 w-11 rounded-xl squircle border border-white/[0.09] bg-[#131315] hover:border-white/[0.15] hover:bg-white/[0.05] flex items-center justify-center text-[#737373] hover:text-white transition-all cursor-pointer shrink-0"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -230,7 +230,7 @@ export function DatePicker({
               animate={{ y: 0, scale: 1 }}
               exit={{ y: -6, scale: 0.985 }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="mt-2 rounded-xl bg-[#131315] p-3.5 grid grid-cols-1 sm:grid-cols-[155px_1fr] gap-4 origin-top"
+              className="mt-2.5 rounded-2xl squircle border border-white/[0.08] bg-[#131315] p-3.5 grid grid-cols-1 sm:grid-cols-[155px_1fr] gap-4 origin-top"
             >
               {/* Quick Presets */}
               <div className="flex flex-col justify-between gap-1 sm:pr-3 sm:border-r sm:border-white/[0.05]">

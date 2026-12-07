@@ -2,7 +2,7 @@
 
 import SmoothButton from "../smooth-button";
 import { cn } from "@/lib/utils";
-import { ArrowUp, Plus, Square, X } from "lucide-react";
+import { ArrowRight, Plus, Square, X } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -181,8 +181,8 @@ const AIPromptInput = ({
   return (
     <motion.div
       className={cn(
-        "relative w-full rounded-2xl border bg-[#212124] transition-colors",
-        isFocused ? "border-white/[0.14]" : "border-white/[0.08]",
+        "relative w-full rounded-[20px] squircle border bg-[#1E1E1E] transition-colors",
+        isFocused ? "border-white/[0.15]" : "border-white/[0.08]",
         disabled && "opacity-60",
         className
       )}
@@ -254,7 +254,7 @@ const AIPromptInput = ({
 
       <textarea
         aria-label={ariaLabel}
-        className="max-h-64 w-full resize-none bg-transparent px-4 pt-3.5 pb-2.5 text-base text-white outline-none placeholder:text-[#737373] md:text-sm"
+        className="max-h-64 w-full resize-none bg-transparent px-4 pt-3 pb-1.5 text-xs text-[#E5E5E5] outline-none placeholder:text-[#8C8C8C]"
         disabled={disabled}
         onBlur={() => setIsFocused(false)}
         onChange={handleChange}
@@ -266,12 +266,12 @@ const AIPromptInput = ({
         value={draft}
       />
 
-      <div className="flex items-center justify-between gap-2 px-2.5 pb-2.5">
+      <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
         <div className="flex min-w-0 items-center gap-1.5">
           {onAttach ? (
             <button
               aria-label="Add attachment"
-              className="flex size-7 items-center justify-center rounded-lg text-[#8C8C8C] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer disabled:opacity-40"
+              className="flex size-8 items-center justify-center rounded-lg text-[#9A9A9A] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer disabled:opacity-40"
               disabled={disabled}
               onClick={onAttach}
               type="button"
@@ -345,7 +345,7 @@ const AIPromptSubmit = ({
       isStreaming
         ? "bg-white/[0.08] hover:bg-white/[0.14]"
         : disabled
-          ? "bg-white/[0.06] text-[#525252]"
+          ? "bg-white/[0.07] text-[#8C8C8C]"
           : "bg-white text-[#111111] hover:bg-[#E5E5E5]"
     )}
     disabled={disabled}
@@ -382,7 +382,7 @@ const AIPromptSubmit = ({
             strokeWidth={0}
           />
         ) : (
-          <ArrowUp aria-hidden="true" size={SUBMIT_ICON_SIZE} />
+          <ArrowRight aria-hidden="true" size={SUBMIT_ICON_SIZE} />
         )}
       </motion.span>
     </AnimatePresence>

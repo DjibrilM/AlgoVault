@@ -1,5 +1,6 @@
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSetAtom } from 'jotai'
+import { useNavigate } from 'react-router-dom'
+import { appRoutes } from '@/app/routes'
 import type { AIState } from '@/components/ui/smoothui/ai-core'
 import type { AIPromptAttachment } from '@/components/ui/smoothui/ai-prompt-input'
 import {
@@ -8,11 +9,171 @@ import {
   useSaveAiConfigMutation,
 } from '@/shared/hooks/useWorkspaceQueries'
 import { aiClient } from '@/shared/services/aiClient'
-import { activeNavAtom } from '@/shared/store'
 import type { AiProviderId } from '@/shared/types/ai'
 import type { Problem, SupportedLang } from '@/shared/types/problem'
 import type { StudioMessage } from '@/modules/questions-factory/types'
 import { toChallengeContextDto } from '../utils/challengeContext'
+
+const GUIDE_CHAT_SESSION_KEY = 'algovault:guide-chat-session:v1'
+
+interface PersistedGuideSession {
+  messagesByProblem: Record<number, StudioMessage[]>
+  liked: Record<string, boolean>
+  disliked: Record<string, boolean>
+}
+
+interface GuideSessionStore extends PersistedGuideSession {
+  activityByProblem: Record<number, AIState>
+}
+
+function loadGuideSession(): GuideSessionStore {
+  const empty: GuideSessionStore = {
+    messagesByProblem: {},
+    liked: {},
+    disliked: {},
+    activityByProblem: {},
+  }
+
+  if (typeof window === 'undefined' || !window.sessionStorage) {
+    return empty
+  }
+
+  try {
+    const raw = window.sessionStorage.getItem(GUIDE_CHAT_SESSION_KEY)
+    if (!raw) return empty
+    const parsed = JSON.parse(raw) as Partial<PersistedGuideSession>
+    const sanitizedMessages: Record<number, StudioMessage[]> = {}
+
+    if (parsed.messagesByProblem && typeof parsed.messagesByProblem === 'object') {
+      for (const [key, list] of Object.entries(parsed.messagesByProblem)) {
+        const problemId = Number(key)
+        if (!Number.isFinite(problemId) || !Array.isArray(list)) continue
+        sanitizedMessages[problemId] = list
+          .filter((msg) => msg && typeof msg.id === 'string' && typeof msg.content === 'string')
+          .map((msg) => (msg.isStreaming ? { ...msg, isStreaming: false } : msg))
+      }
+    }
+
+    return {
+      messagesByProblem: sanitizedMessages,
+      liked: parsed.liked && typeof parsed.liked === 'object' ? parsed.liked : {},
+      disliked: parsed.disliked && typeof parsed.disliked === 'object' ? parsed.disliked : {},
+      activityByProblem: {},
+    }
+  } catch {
+    return empty
+  }
+}
+
+function saveGuideSession(state: GuideSessionStore): void {
+  if (typeof window === 'undefined' || !window.sessionStorage) return
+  try {
+    const payload: PersistedGuideSession = {
+      messagesByProblem: state.messagesByProblem,
+      liked: state.liked,
+      disliked: state.disliked,
+    }
+    window.sessionStorage.setItem(GUIDE_CHAT_SESSION_KEY, JSON.stringify(payload))
+  } catch {
+    // Ignore storage quota or serialization errors
+  }
+}
+
+let guideSessionState: GuideSessionStore = loadGuideSession()
+const sessionListeners = new Set<() => void>()
+const activeRunIdByProblem = new Map<number, string>()
+const activeUnsubscribeByProblem = new Map<number, () => void>()
+const resetTimerByProblem = new Map<number, number>()
+
+function emitSessionUpdate(persist = true) {
+  if (persist) {
+    saveGuideSession(guideSessionState)
+  }
+  sessionListeners.forEach((listener) => listener())
+}
+
+function updateGuideMessages(
+  targetProblem: Problem,
+  updater: (current: StudioMessage[]) => StudioMessage[]
+): StudioMessage[] {
+  const current =
+    guideSessionState.messagesByProblem[targetProblem.id] ?? [createWelcomeMessage(targetProblem)]
+  const next = updater(current)
+  guideSessionState = {
+    ...guideSessionState,
+    messagesByProblem: {
+      ...guideSessionState.messagesByProblem,
+      [targetProblem.id]: next,
+    },
+  }
+  emitSessionUpdate(true)
+  return next
+}
+
+function updateGuideActivity(problemId: number, activity: AIState) {
+  guideSessionState = {
+    ...guideSessionState,
+    activityByProblem: {
+      ...guideSessionState.activityByProblem,
+      [problemId]: activity,
+    },
+  }
+  emitSessionUpdate(false)
+}
+
+/**
+ * Clears all session-persisted Guide chat messages for a problem and stops any active stream.
+ */
+export function clearGuideChatForProblem(problemId: number): void {
+  const activeRunId = activeRunIdByProblem.get(problemId)
+  if (activeRunId) {
+    void aiClient.abortRun(activeRunId)
+    activeRunIdByProblem.delete(problemId)
+  }
+  activeUnsubscribeByProblem.get(problemId)?.()
+  activeUnsubscribeByProblem.delete(problemId)
+  const existingTimer = resetTimerByProblem.get(problemId)
+  if (existingTimer !== undefined) {
+    window.clearTimeout(existingTimer)
+    resetTimerByProblem.delete(problemId)
+  }
+
+  const nextMessages = { ...guideSessionState.messagesByProblem }
+  delete nextMessages[problemId]
+  const nextActivity = { ...guideSessionState.activityByProblem }
+  delete nextActivity[problemId]
+
+  guideSessionState = {
+    ...guideSessionState,
+    messagesByProblem: nextMessages,
+    activityByProblem: nextActivity,
+  }
+  emitSessionUpdate(true)
+}
+
+/**
+ * Returns whether the given problem has any non-welcome Guide messages in the current session.
+ */
+export function useHasGuideChatMessages(problemId: number): boolean {
+  const [hasMessages, setHasMessages] = useState(() => {
+    const list = guideSessionState.messagesByProblem[problemId]
+    return Boolean(list && list.some((m) => !m.id.startsWith('welcome')))
+  })
+
+  useEffect(() => {
+    const sync = () => {
+      const list = guideSessionState.messagesByProblem[problemId]
+      setHasMessages(Boolean(list && list.some((m) => !m.id.startsWith('welcome'))))
+    }
+    sessionListeners.add(sync)
+    sync()
+    return () => {
+      sessionListeners.delete(sync)
+    }
+  }, [problemId])
+
+  return hasMessages
+}
 
 function createWelcomeMessage(problem: Problem): StudioMessage {
   return {
@@ -59,29 +220,31 @@ interface UseChallengeExplainerChatOptions {
 }
 
 /**
- * Manages conversational challenge explanation state per problem,
- * mirroring the Questions Factory studio hook architecture.
+ * Manages conversational challenge explanation state per problem.
+ * Persists messages and reactions in sessionStorage for the lifetime of the app session.
  */
 export function useChallengeExplainerChat({
   problem,
   currentCode,
   selectedLang,
 }: UseChallengeExplainerChatOptions) {
-  const [messagesByProblem, setMessagesByProblem] = useState<Record<number, StudioMessage[]>>({})
-  const messagesByProblemRef = useRef<Record<number, StudioMessage[]>>({})
-
+  const [sessionSnapshot, setSessionSnapshot] = useState<GuideSessionStore>(
+    () => guideSessionState
+  )
   const [promptText, setPromptText] = useState('')
   const [attachments, setAttachments] = useState<AIPromptAttachment[]>([])
-  const [aiActivity, setAiActivity] = useState<AIState>('idle')
-  const aiActivityRef = useRef<AIState>('idle')
-  const [liked, setLiked] = useState<Record<string, boolean>>({})
-  const [disliked, setDisliked] = useState<Record<string, boolean>>({})
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const activeRunIdRef = useRef<string | null>(null)
-  const activeUnsubscribeRef = useRef<(() => void) | null>(null)
-  const resetTimerRef = useRef<number | null>(null)
 
-  const setActiveNav = useSetAtom(activeNavAtom)
+  useEffect(() => {
+    const sync = () => setSessionSnapshot(guideSessionState)
+    sessionListeners.add(sync)
+    sync()
+    return () => {
+      sessionListeners.delete(sync)
+    }
+  }, [])
+
+  const navigate = useNavigate()
   const { data: aiStatus } = useAiConfigQuery()
   const saveAiConfigMutation = useSaveAiConfigMutation()
   const [selectedModelOverride, setSelectedModelOverride] = useState<string | null>(null)
@@ -98,39 +261,12 @@ export function useChallengeExplainerChat({
     isModelsInitialLoading || (isModelsFetching && availableModels.length === 0)
 
   const messages = useMemo(
-    () => messagesByProblem[problem.id] ?? [createWelcomeMessage(problem)],
-    [messagesByProblem, problem]
+    () => sessionSnapshot.messagesByProblem[problem.id] ?? [createWelcomeMessage(problem)],
+    [sessionSnapshot.messagesByProblem, problem]
   )
-
-  useEffect(() => {
-    return () => {
-      activeUnsubscribeRef.current?.()
-      activeUnsubscribeRef.current = null
-      if (resetTimerRef.current !== null) {
-        window.clearTimeout(resetTimerRef.current)
-      }
-    }
-  }, [])
-
-  const updateAiActivity = useCallback((state: AIState) => {
-    aiActivityRef.current = state
-    setAiActivity(state)
-  }, [])
-
-  const setProblemMessages = useCallback(
-    (targetProblem: Problem, updater: (current: StudioMessage[]) => StudioMessage[]) => {
-      const current =
-        messagesByProblemRef.current[targetProblem.id] ?? [createWelcomeMessage(targetProblem)]
-      const next = updater(current)
-      messagesByProblemRef.current = {
-        ...messagesByProblemRef.current,
-        [targetProblem.id]: next,
-      }
-      setMessagesByProblem(messagesByProblemRef.current)
-      return next
-    },
-    []
-  )
+  const aiActivity: AIState = sessionSnapshot.activityByProblem[problem.id] ?? 'idle'
+  const liked = sessionSnapshot.liked
+  const disliked = sessionSnapshot.disliked
 
   const switchModel = useCallback(
     async (nextModelId: string, nextProvider?: AiProviderId) => {
@@ -162,21 +298,23 @@ export function useChallengeExplainerChat({
   const handleSubmit = useCallback(
     async (rawPrompt: string) => {
       const prompt = rawPrompt.trim()
-      if (!prompt || aiActivityRef.current === 'thinking' || aiActivityRef.current === 'streaming') {
+      const targetProblem = problem
+      const currentActivity = guideSessionState.activityByProblem[targetProblem.id] ?? 'idle'
+      if (!prompt || currentActivity === 'thinking' || currentActivity === 'streaming') {
         return
       }
 
-      if (resetTimerRef.current !== null) {
-        window.clearTimeout(resetTimerRef.current)
-        resetTimerRef.current = null
+      const existingTimer = resetTimerByProblem.get(targetProblem.id)
+      if (existingTimer !== undefined) {
+        window.clearTimeout(existingTimer)
+        resetTimerByProblem.delete(targetProblem.id)
       }
 
-      const targetProblem = problem
       const currentAttachments = attachments
       setAttachments([])
       setPromptText('')
 
-      const historyWithUser = setProblemMessages(targetProblem, (current) => [
+      const historyWithUser = updateGuideMessages(targetProblem, (current) => [
         ...current.filter((m) => !m.id.startsWith('welcome')),
         {
           id: `user-${Date.now()}`,
@@ -187,9 +325,9 @@ export function useChallengeExplainerChat({
       ])
 
       if (!aiClient.isAvailable() || !aiStatus?.configured) {
-        updateAiActivity('thinking')
-        resetTimerRef.current = window.setTimeout(() => {
-          setProblemMessages(targetProblem, (current) => [
+        updateGuideActivity(targetProblem.id, 'thinking')
+        const timerId = window.setTimeout(() => {
+          updateGuideMessages(targetProblem, (current) => [
             ...current,
             {
               id: `assistant-${Date.now()}`,
@@ -197,18 +335,19 @@ export function useChallengeExplainerChat({
               content: buildOfflineExplanation(targetProblem, prompt),
             },
           ])
-          updateAiActivity('idle')
-          resetTimerRef.current = null
+          updateGuideActivity(targetProblem.id, 'idle')
+          resetTimerByProblem.delete(targetProblem.id)
         }, 250)
+        resetTimerByProblem.set(targetProblem.id, timerId)
         return
       }
 
       const runId = `challenge-chat-${targetProblem.id}-${Date.now()}`
       const assistantId = `assistant-${Date.now()}`
-      activeRunIdRef.current = runId
-      updateAiActivity('thinking')
+      activeRunIdByProblem.set(targetProblem.id, runId)
+      updateGuideActivity(targetProblem.id, 'thinking')
 
-      setProblemMessages(targetProblem, (current) => [
+      updateGuideMessages(targetProblem, (current) => [
         ...current,
         {
           id: assistantId,
@@ -219,12 +358,12 @@ export function useChallengeExplainerChat({
         },
       ])
 
-      activeUnsubscribeRef.current?.()
+      activeUnsubscribeByProblem.get(targetProblem.id)?.()
       const unsubscribe = aiClient.onStreamEvent((event) => {
         if (event.runId !== runId) return
 
         if (event.type === 'reasoning-delta') {
-          setProblemMessages(targetProblem, (current) =>
+          updateGuideMessages(targetProblem, (current) =>
             current.map((msg) =>
               msg.id === assistantId
                 ? { ...msg, reasoning: `${msg.reasoning ?? ''}${event.delta}` }
@@ -235,8 +374,8 @@ export function useChallengeExplainerChat({
         }
 
         if (event.type === 'text-delta') {
-          updateAiActivity('streaming')
-          setProblemMessages(targetProblem, (current) =>
+          updateGuideActivity(targetProblem.id, 'streaming')
+          updateGuideMessages(targetProblem, (current) =>
             current.map((msg) =>
               msg.id === assistantId
                 ? { ...msg, content: `${msg.content}${event.delta}` }
@@ -245,7 +384,7 @@ export function useChallengeExplainerChat({
           )
         }
       })
-      activeUnsubscribeRef.current = unsubscribe
+      activeUnsubscribeByProblem.set(targetProblem.id, unsubscribe)
 
       try {
         const result = await aiClient.runChallengeChat({
@@ -263,21 +402,21 @@ export function useChallengeExplainerChat({
           ...(activeModelId ? { modelId: activeModelId } : {}),
         })
 
-        if (activeRunIdRef.current === runId) {
-          activeRunIdRef.current = null
+        if (activeRunIdByProblem.get(targetProblem.id) === runId) {
+          activeRunIdByProblem.delete(targetProblem.id)
         }
 
         if (result.aborted) {
-          setProblemMessages(targetProblem, (current) =>
-            current.filter((msg) => msg.id !== assistantId || msg.content.trim().length > 0).map((msg) =>
-              msg.id === assistantId ? { ...msg, isStreaming: false } : msg
-            )
+          updateGuideMessages(targetProblem, (current) =>
+            current
+              .filter((msg) => msg.id !== assistantId || msg.content.trim().length > 0)
+              .map((msg) => (msg.id === assistantId ? { ...msg, isStreaming: false } : msg))
           )
-          updateAiActivity('idle')
+          updateGuideActivity(targetProblem.id, 'idle')
           return
         }
 
-        setProblemMessages(targetProblem, (current) =>
+        updateGuideMessages(targetProblem, (current) =>
           current.map((msg) =>
             msg.id === assistantId
               ? {
@@ -289,36 +428,38 @@ export function useChallengeExplainerChat({
               : msg
           )
         )
-        updateAiActivity('done')
-        resetTimerRef.current = window.setTimeout(() => {
-          updateAiActivity('idle')
-          resetTimerRef.current = null
+        updateGuideActivity(targetProblem.id, 'done')
+        const timerId = window.setTimeout(() => {
+          updateGuideActivity(targetProblem.id, 'idle')
+          resetTimerByProblem.delete(targetProblem.id)
         }, 750)
+        resetTimerByProblem.set(targetProblem.id, timerId)
       } catch (err) {
-        if (activeRunIdRef.current === runId) {
-          activeRunIdRef.current = null
+        if (activeRunIdByProblem.get(targetProblem.id) === runId) {
+          activeRunIdByProblem.delete(targetProblem.id)
         }
         const errorMessage = err instanceof Error ? err.message : String(err)
-        setProblemMessages(targetProblem, (current) =>
+        updateGuideMessages(targetProblem, (current) =>
           current.map((msg) =>
             msg.id === assistantId
               ? {
                   ...msg,
-                  content: `Could not reach the AI provider: ${errorMessage}\n\nYou can inspect or update your model credentials in **Settings**.`,
+                  content: `Could not reach the AI provider: ${errorMessage}\n\nYou can inspect or update your model credentials in **API Keys**.`,
                   isStreaming: false,
                 }
               : msg
           )
         )
-        updateAiActivity('error')
-        resetTimerRef.current = window.setTimeout(() => {
-          updateAiActivity('idle')
-          resetTimerRef.current = null
+        updateGuideActivity(targetProblem.id, 'error')
+        const timerId = window.setTimeout(() => {
+          updateGuideActivity(targetProblem.id, 'idle')
+          resetTimerByProblem.delete(targetProblem.id)
         }, 2000)
+        resetTimerByProblem.set(targetProblem.id, timerId)
       } finally {
         unsubscribe()
-        if (activeUnsubscribeRef.current === unsubscribe) {
-          activeUnsubscribeRef.current = null
+        if (activeUnsubscribeByProblem.get(targetProblem.id) === unsubscribe) {
+          activeUnsubscribeByProblem.delete(targetProblem.id)
         }
       }
     },
@@ -329,25 +470,24 @@ export function useChallengeExplainerChat({
       currentCode,
       problem,
       selectedLang,
-      setProblemMessages,
-      updateAiActivity,
     ]
   )
 
   const stopAiActivity = useCallback(() => {
-    if (activeRunIdRef.current) {
-      void aiClient.abortRun(activeRunIdRef.current)
-      activeRunIdRef.current = null
+    const activeRunId = activeRunIdByProblem.get(problem.id)
+    if (activeRunId) {
+      void aiClient.abortRun(activeRunId)
+      activeRunIdByProblem.delete(problem.id)
     }
-    activeUnsubscribeRef.current?.()
-    activeUnsubscribeRef.current = null
-    setProblemMessages(problem, (current) =>
+    activeUnsubscribeByProblem.get(problem.id)?.()
+    activeUnsubscribeByProblem.delete(problem.id)
+    updateGuideMessages(problem, (current) =>
       current
         .filter((msg) => !msg.isStreaming || msg.content.trim().length > 0)
         .map((msg) => (msg.isStreaming ? { ...msg, isStreaming: false } : msg))
     )
-    updateAiActivity('idle')
-  }, [problem, setProblemMessages, updateAiActivity])
+    updateGuideActivity(problem.id, 'idle')
+  }, [problem])
 
   const handleFileChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
@@ -366,11 +506,25 @@ export function useChallengeExplainerChat({
   }, [])
 
   const handleToggleLike = useCallback((id: string) => {
-    setLiked((prev) => ({ ...prev, [id]: !prev[id] }))
+    guideSessionState = {
+      ...guideSessionState,
+      liked: {
+        ...guideSessionState.liked,
+        [id]: !guideSessionState.liked[id],
+      },
+    }
+    emitSessionUpdate(true)
   }, [])
 
   const handleToggleDislike = useCallback((id: string) => {
-    setDisliked((prev) => ({ ...prev, [id]: !prev[id] }))
+    guideSessionState = {
+      ...guideSessionState,
+      disliked: {
+        ...guideSessionState.disliked,
+        [id]: !guideSessionState.disliked[id],
+      },
+    }
+    emitSessionUpdate(true)
   }, [])
 
   const handleCopy = useCallback((content: string) => {
@@ -400,7 +554,7 @@ export function useChallengeExplainerChat({
     activeModelId,
     isSwitchingModel: saveAiConfigMutation.isPending,
     switchModel,
-    openAiSettings: () => setActiveNav('settings'),
+    openAiSettings: () => navigate(appRoutes.settings()),
     handleSubmit,
     stopAiActivity,
     handleFileChange,

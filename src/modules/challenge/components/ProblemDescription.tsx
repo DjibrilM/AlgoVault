@@ -10,6 +10,7 @@ import {
   ChevronDown,
   BookOpen,
   ListTodo,
+  Trash2,
 } from 'lucide-react'
 import { Streamdown } from 'streamdown'
 import { code } from '@streamdown/code'
@@ -17,6 +18,13 @@ import { mermaid } from '@streamdown/mermaid'
 import { createMathPlugin } from '@streamdown/math'
 import { cjk } from '@streamdown/cjk'
 import 'katex/dist/katex.min.css'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { CodeViewer } from '@/shared/components/CodeViewer'
 import {
@@ -30,6 +38,10 @@ import { databaseClient } from '@/shared/services/databaseClient'
 import { Difficulty, Problem } from '@/shared/types/problem'
 import { ProblemDescriptionProps } from '../types'
 import { challengeService } from '../services/challengeService'
+import {
+  clearGuideChatForProblem,
+  useHasGuideChatMessages,
+} from '../hooks/useChallengeExplainerChat'
 import { ChallengeExplainerChat } from './ChallengeExplainerChat'
 
 const math = createMathPlugin({ singleDollarTextMath: true })
@@ -65,6 +77,7 @@ export function ProblemDescription({
   )
   const [expandedHints, setExpandedHints] = useState<Record<number, boolean>>({})
   const [expandedSubmissions, setExpandedSubmissions] = useState<Record<number, boolean>>({})
+  const [isClearChatOpen, setIsClearChatOpen] = useState(false)
   const { data: problemSubmissions = [] } = useSubmissionsQuery(problem.id)
   const { data: favorites = [] } = useFavoritesQuery()
   const { data: todos = [] } = useTodosQuery()
@@ -74,6 +87,7 @@ export function ProblemDescription({
     ? favorites.some((fav) => fav.challengeId === problem.id)
     : Boolean(problem.starred)
   const isInTodos = todos.some((todo) => todo.challengeId === problem.id)
+  const hasGuideMessages = useHasGuideChatMessages(problem.id)
 
   const toggleSubmission = (id: number) => {
     setExpandedSubmissions((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -157,6 +171,25 @@ export function ProblemDescription({
         </div>
 
         <div className="flex items-center gap-1 text-[#A3A3A3]">
+          <AnimatePresence initial={false}>
+            {activeTab === 'chat' && (
+              <motion.button
+                key="clear-guide-chat"
+                type="button"
+                initial={{ opacity: 0, scale: 0.75, x: 6 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.75, x: 6 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                onClick={() => setIsClearChatOpen(true)}
+                disabled={!hasGuideMessages}
+                className="p-1 rounded hover:bg-[#262626] hover:text-white transition-colors cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+                title="Clear guide chat"
+                aria-label="Clear guide chat"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </motion.button>
+            )}
+          </AnimatePresence>
           {headerActions}
           <button
             type="button"
@@ -442,6 +475,45 @@ export function ProblemDescription({
         </AnimatePresence>
       </div>
       )}
+
+      {/* Clear Guide Chat Confirmation Dialog */}
+      <Dialog open={isClearChatOpen} onOpenChange={setIsClearChatOpen}>
+        <DialogContent className="w-[min(92vw,420px)] sm:max-w-[420px] p-7 gap-5">
+          <div className="flex flex-col items-center text-center gap-3 pt-1">
+            <div className="size-12 rounded-2xl squircle border border-white/[0.08] bg-[#131315] flex items-center justify-center text-white">
+              <Trash2 className="h-5 w-5" />
+            </div>
+            <DialogHeader className="items-center text-center gap-1">
+              <DialogTitle className="text-base font-semibold text-white">
+                Clear guide chat?
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#8C8C8C]">
+                This will remove all Guide messages for {problem.title} from this session.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsClearChatOpen(false)}
+              className="h-9 rounded-xl squircle border border-white/[0.12] bg-transparent hover:bg-white/[0.06] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                clearGuideChatForProblem(problem.id)
+                setIsClearChatOpen(false)
+              }}
+              className="h-9 rounded-xl squircle bg-white hover:bg-[#E5E5E5] active:scale-[0.99] px-5 text-xs font-semibold text-[#111111] transition-all cursor-pointer"
+            >
+              Clear chat
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

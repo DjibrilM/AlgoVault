@@ -1,5 +1,4 @@
 import { type ChangeEvent, useCallback, useRef, useState } from 'react'
-import { useSetAtom } from 'jotai'
 import { type AIState, useSimulatedAmplitude } from '@/components/ui/smoothui/ai-core'
 import type { AIPromptAttachment } from '@/components/ui/smoothui/ai-prompt-input'
 import { useAppMenuAction } from '@/shared'
@@ -9,7 +8,8 @@ import {
   useSaveAiConfigMutation,
 } from '@/shared/hooks/useWorkspaceQueries'
 import { aiClient } from '@/shared/services/aiClient'
-import { activeNavAtom } from '@/shared/store'
+import { useNavigate } from 'react-router-dom'
+import { appRoutes } from '@/app/routes'
 import type { AiAgentRole, AiProviderId } from '@/shared/types/ai'
 import { classifyAiError } from '@/shared/utils/aiError'
 import type {
@@ -69,7 +69,7 @@ export function useQuestionsFactory() {
   const [disliked, setDisliked] = useState<Record<string, boolean>>({})
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const activeAiRunIdRef = useRef<string | null>(null)
-  const setActiveNav = useSetAtom(activeNavAtom)
+  const navigate = useNavigate()
   const { data: aiStatus } = useAiConfigQuery()
   const saveAiConfigMutation = useSaveAiConfigMutation()
   const [selectedModelOverride, setSelectedModelOverride] = useState<string | null>(null)
@@ -825,6 +825,6 @@ export function useQuestionsFactory() {
     activeModelId,
     switchModel,
     isSwitchingModel: saveAiConfigMutation.isPending,
-    openAiSettings: () => setActiveNav('settings'),
+    openAiSettings: () => navigate(appRoutes.settings()),
   }
 }

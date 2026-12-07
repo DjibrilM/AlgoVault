@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Cpu, Search, Settings2, X } from 'lucide-react'
+import { Check, Search, X } from 'lucide-react'
 import {
   Dialog,
   DialogClose,
@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { GeminiLogo } from '@/components/ui/gemini-logo'
 import { cn } from '@/lib/utils'
 import { useAiModelsQuery } from '@/shared/hooks/useWorkspaceQueries'
 import {
@@ -176,19 +177,24 @@ export function ModelPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         initialFocus={searchInputRef}
-        className="w-[min(92vw,760px)] sm:max-w-[760px] h-[min(82vh,580px)] flex flex-col gap-0 p-0 overflow-hidden bg-[#1A1A1A] border-0 ring-0 text-[#E5E5E5] shadow-[0_28px_90px_rgba(0,0,0,0.85)]"
+        className="w-[min(92vw,740px)] sm:max-w-[740px] h-[min(82vh,580px)] flex flex-col gap-0 p-0 overflow-hidden"
       >
-        <DialogHeader className="px-5 pt-4 pb-3 border-b border-white/[0.06] shrink-0 gap-1 pr-12">
-          <DialogTitle className="text-sm font-semibold text-white">
-            Gemini Models
-          </DialogTitle>
-          <DialogDescription className="text-xs text-[#8C8C8C]">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-white/[0.06] shrink-0 gap-1 pr-16">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex size-8 items-center justify-center rounded-xl squircle border border-white/[0.08] bg-[#131315]">
+              <GeminiLogo size={16} />
+            </span>
+            <DialogTitle className="text-base font-semibold text-white">
+              Gemini Models
+            </DialogTitle>
+          </div>
+          <DialogDescription className="text-xs text-[#8C8C8C] pl-10">
             Pick an active Google Gemini model for your AI agents.
           </DialogDescription>
         </DialogHeader>
 
         {/* Connection Provider Selector + Search */}
-        <div className="px-5 py-3 border-b border-white/[0.06] bg-[#161616] space-y-2.5 shrink-0">
+        <div className="px-6 py-3.5 border-b border-white/[0.06] bg-[#161616] space-y-2.5 shrink-0">
           {AI_PROVIDER_ORDER.length > 1 && (
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Backend provider">
               {AI_PROVIDER_ORDER.map((providerId) => {
@@ -223,7 +229,7 @@ export function ModelPickerDialog({
           )}
 
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-3 size-3.5 text-[#737373]" />
+            <Search className="pointer-events-none absolute left-3.5 size-3.5 text-[#73737D]" />
             <input
               ref={searchInputRef}
               type="text"
@@ -231,14 +237,14 @@ export function ModelPickerDialog({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${browsedModels.length > 0 ? `${browsedModels.length} ` : ''}Gemini models by name or ID...`}
               aria-label="Search models"
-              className="w-full h-9 rounded-lg border border-white/[0.08] bg-[#121212] pl-9 pr-8 text-xs text-white placeholder:text-[#525252] outline-none focus:border-white/25 transition-colors"
+              className="w-full h-10 rounded-xl squircle border border-white/[0.08] bg-[#131315] pl-9.5 pr-9 text-xs text-white placeholder:text-[#525252] outline-none focus:border-white/25 focus:ring-2 focus:ring-white/10 transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 text-[#737373] hover:text-white cursor-pointer"
+                className="absolute right-3 text-[#737373] hover:text-white cursor-pointer"
               >
                 <X className="size-3.5" />
               </button>
@@ -349,10 +355,10 @@ export function ModelPickerDialog({
                           disabled={isSwitchingModel}
                           onClick={() => handlePickModel(model.id)}
                           className={cn(
-                            'w-full text-left rounded-lg border px-3 py-2.5 flex items-start justify-between gap-3 transition-colors cursor-pointer disabled:opacity-50',
+                            'w-full text-left rounded-2xl border px-3.5 py-3 flex items-start justify-between gap-3 transition-all cursor-pointer disabled:opacity-50',
                             isSelected
                               ? 'border-white/25 bg-white/[0.08]'
-                              : 'border-white/[0.04] bg-[#161616]/50 hover:border-white/[0.12] hover:bg-white/[0.04]'
+                              : 'border-white/[0.05] bg-[#161616]/60 hover:border-white/[0.12] hover:bg-white/[0.04]'
                           )}
                         >
                           <div className="min-w-0 flex-1 space-y-0.5">
@@ -360,11 +366,6 @@ export function ModelPickerDialog({
                               <span className="text-[13px] font-medium text-[#F5F5F5] truncate">
                                 {model.name}
                               </span>
-                              {isSelected && (
-                                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-[#E5E5E5] shrink-0">
-                                  Active
-                                </span>
-                              )}
                             </div>
                             <div className="text-[11px] text-[#8C8C8C] font-mono truncate">
                               {model.id}
@@ -389,9 +390,9 @@ export function ModelPickerDialog({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-white/[0.06] bg-[#161616] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-4 border-t border-white/[0.06] bg-[#161616] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0 text-[11px] text-[#8C8C8C]">
-            <Cpu className="size-3.5 text-[#8C8C8C] shrink-0" />
+            <GeminiLogo size={14} />
             <span className="truncate">
               {browsedProvider === activeProvider
                 ? `${AI_PROVIDER_DEFAULTS[activeProvider].label}${activeModelId ? ` · ${activeModelId}` : ''}`
@@ -407,9 +408,9 @@ export function ModelPickerDialog({
                   onOpenChange(false)
                   onOpenSettings()
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-[#D4D4D4] hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 rounded-xl squircle border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] px-3.5 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
               >
-                <Settings2 className="size-3.5 text-[#8C8C8C]" />
+                <GeminiLogo size={13} />
                 <span>API Keys</span>
               </button>
             )}
@@ -417,7 +418,7 @@ export function ModelPickerDialog({
               render={
                 <button
                   type="button"
-                  className="inline-flex items-center rounded-md border border-white/10 bg-transparent hover:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-[#A3A3A3] hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center h-9 rounded-xl squircle border border-white/[0.12] bg-transparent hover:bg-white/[0.06] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
                 >
                   Close
                 </button>

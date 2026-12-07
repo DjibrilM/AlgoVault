@@ -495,87 +495,9 @@
   display: none;
 }
 
-@keyframes sceneFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes tabFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-scene-fade {
-  animation: sceneFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-tab-fade {
-  animation: tabFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Base UI Dropdown Menu Smooth Animation */
-.dropdown-menu-popup {
-  transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: top left;
-  opacity: 1;
-  transform: scale(1) translateY(0);
-}
-
-.dropdown-menu-popup[data-starting-style],
-.dropdown-menu-popup[data-ending-style] {
-  opacity: 0;
-  transform: scale(0.95) translateY(-4px);
-}
-
-/* Minimal Scrollbar Styling (transparent track, sleek pill thumb) */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-  background: transparent;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-.scrollbar-none,
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-.scrollbar-none::-webkit-scrollbar,
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/* Smooth squircle corner smoothing (Chromium / Electron progressive enhancement) */
+.squircle {
+  corner-shape: squircle;
 }
 
 @keyframes shimmerSweep {

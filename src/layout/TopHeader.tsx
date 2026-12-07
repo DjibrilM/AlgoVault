@@ -1,17 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useAtomValue, useSetAtom } from 'jotai'
+import { useNavigate } from 'react-router-dom'
+import { useAtomValue } from 'jotai'
 import { ChevronLeft, ChevronRight, Code2, FolderOpen, Layers, Search, Terminal, X } from 'lucide-react'
+import { appRoutes, useRouterHistory } from '@/app/routes'
 import { cn } from '@/lib/utils'
 import {
-  canGoBackAtom,
-  canGoForwardAtom,
   categoriesAtom,
-  goBackAtom,
-  goForwardAtom,
   marathonsAtom,
-  openChallengeAtom,
   problemsAtom,
-  selectCategoryAtom,
   submissionsAtom,
 } from '@/shared/store'
 import { buildSearchIndex, querySearchIndex, type SearchHit } from '@/shared/utils/searchIndex'
@@ -34,17 +30,13 @@ export function TopHeader({ onSearch }: TopHeaderProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const canGoBack = useAtomValue(canGoBackAtom)
-  const canGoForward = useAtomValue(canGoForwardAtom)
-  const goBack = useSetAtom(goBackAtom)
-  const goForward = useSetAtom(goForwardAtom)
+  const navigate = useNavigate()
+  const { canGoBack, canGoForward, goBack, goForward } = useRouterHistory()
 
   const problems = useAtomValue(problemsAtom)
   const categories = useAtomValue(categoriesAtom)
   const marathons = useAtomValue(marathonsAtom)
   const submissions = useAtomValue(submissionsAtom)
-  const selectCategory = useSetAtom(selectCategoryAtom)
-  const openChallenge = useSetAtom(openChallengeAtom)
 
   const searchIndex = useMemo(
     () => buildSearchIndex(problems, categories, marathons, submissions),
@@ -81,14 +73,9 @@ export function TopHeader({ onSearch }: TopHeaderProps) {
     if (doc.problemId !== undefined) {
       const matchedProblem = problems.find((p) => p.id === doc.problemId)
       const categoryName = doc.categoryName || matchedProblem?.category || 'General'
-      selectCategory({ name: categoryName, isMarathon: false, startSolving: true })
-      openChallenge(doc.problemId)
+      navigate(appRoutes.challenge(categoryName, doc.problemId, false))
     } else if (doc.categoryName) {
-      selectCategory({
-        name: doc.categoryName,
-        isMarathon: Boolean(doc.isMarathon),
-        startSolving: false,
-      })
+      navigate(appRoutes.category(doc.categoryName, Boolean(doc.isMarathon)))
     }
 
     setSearchQuery('')
@@ -130,7 +117,7 @@ export function TopHeader({ onSearch }: TopHeaderProps) {
           <button
             onClick={() => goBack()}
             disabled={!canGoBack}
-            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-[#222222] hover:text-white active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+            className="h-8 w-8 rounded-lg squircle flex items-center justify-center hover:bg-[#222222] hover:text-white active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
             title="Go back"
           >
             <ChevronLeft className="h-5 w-5" strokeWidth={2.2} />
@@ -138,7 +125,7 @@ export function TopHeader({ onSearch }: TopHeaderProps) {
           <button
             onClick={() => goForward()}
             disabled={!canGoForward}
-            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-[#222222] hover:text-white active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+            className="h-8 w-8 rounded-lg squircle flex items-center justify-center hover:bg-[#222222] hover:text-white active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
             title="Go forward"
           >
             <ChevronRight className="h-5 w-5" strokeWidth={2.2} />
@@ -168,7 +155,7 @@ export function TopHeader({ onSearch }: TopHeaderProps) {
             className={cn(
               'w-full h-8 text-xs rounded-lg bg-[#222222] border border-[#2E2E2E] hover:border-[#3D3D3D] focus:border-white/20 focus:bg-[#1A1A1A] focus:ring-1 focus:ring-white/10 text-white placeholder:text-[#525252] transition-all outline-none',
               {
-                'text-left pl-3.5 pr-8': isFocused || searchQuery,
+                'text-left pl-4 pr-8': isFocused || searchQuery,
                 'text-center px-4': !isFocused && !searchQuery,
               }
             )}
@@ -195,7 +182,7 @@ export function TopHeader({ onSearch }: TopHeaderProps) {
         </div>
 
         {showDropdown && (
-          <div className="absolute left-0 right-0 top-full mt-2 rounded-xl border border-white/[0.08] bg-[#1C1C1F] shadow-[0_24px_70px_rgba(0,0,0,0.88)] overflow-hidden z-50">
+          <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-white/[0.08] bg-[#1C1C1F] shadow-[0_24px_70px_rgba(0,0,0,0.88)] overflow-hidden z-50">
             {hits.length === 0 ? (
               <div className="px-4 py-6 text-center text-xs text-[#737373]">
                 No matches found for &ldquo;{searchQuery.trim()}&rdquo;
@@ -230,24 +217,21 @@ export function TopHeader({ onSearch }: TopHeaderProps) {
                           <span className="text-xs font-medium text-white truncate">
                             {hit.doc.title}
                           </span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[10px] text-[#737373]">
-                              {hit.matchedField}
+                          {hit.doc.difficulty && (
+                            <span
+                              className={cn(
+                                'rounded px-1.5 py-0.5 text-[10px] font-medium shrink-0',
+                                getDifficultyBadgeClass(hit.doc.difficulty)
+                              )}
+                            >
+                              {hit.doc.difficulty}
                             </span>
-                            {hit.doc.difficulty && (
-                              <span
-                                className={cn(
-                                  'rounded px-1.5 py-0.5 text-[10px] font-medium',
-                                  getDifficultyBadgeClass(hit.doc.difficulty)
-                                )}
-                              >
-                                {hit.doc.difficulty}
-                              </span>
-                            )}
-                          </div>
+                          )}
                         </div>
                         <div className="text-[11px] text-[#8C8C8C] truncate">
-                          {hit.snippet || hit.doc.subtitle}
+                          {hit.snippet && hit.snippet !== hit.doc.title
+                            ? hit.snippet
+                            : hit.doc.subtitle}
                         </div>
                       </div>
                     </button>

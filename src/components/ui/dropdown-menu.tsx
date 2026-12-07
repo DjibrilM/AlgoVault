@@ -53,7 +53,7 @@ function DropdownMenuSubContent({
       <Menu.Positioner sideOffset={sideOffset} alignOffset={alignOffset} className="z-50">
         <Menu.Popup
           className={cn(
-            "dropdown-menu-popup z-50 min-w-32 overflow-hidden rounded-md border border-[#2E2E2E] bg-[#1E1E1E] p-1 text-[#E5E5E5] shadow-2xl outline-none select-none",
+            "dropdown-menu-popup z-50 min-w-36 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#1E1E23] p-1.5 text-[#E5E5E5] shadow-[0_18px_50px_rgba(0,0,0,0.65)] outline-none select-none",
             className
           )}
           {...props}
@@ -90,7 +90,7 @@ function DropdownMenuContent({
       >
         <Menu.Popup
           className={cn(
-            "dropdown-menu-popup z-50 min-w-60 overflow-hidden rounded-md border border-[#2E2E2E] bg-[#1E1E1E] p-1.5 text-[#E5E5E5] shadow-2xl outline-none select-none",
+            "dropdown-menu-popup z-50 min-w-52 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#1E1E23] p-1.5 text-[#E5E5E5] shadow-[0_18px_50px_rgba(0,0,0,0.65)] outline-none select-none",
             className
           )}
           {...props}
@@ -112,7 +112,7 @@ function DropdownMenuItem({
   return (
     <Menu.Item
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none transition-colors hover:bg-[#2A2A2A] hover:text-white focus:bg-[#2A2A2A] focus:text-white data-[highlighted]:bg-[#2A2A2A] data-[highlighted]:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-xs outline-none transition-colors hover:bg-white/[0.07] hover:text-white focus:bg-white/[0.07] focus:text-white data-[highlighted]:bg-white/[0.07] data-[highlighted]:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         inset && "pl-8",
         className
       )}

@@ -1,11 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useAtomValue, useSetAtom } from 'jotai'
-import {
-  activeCategoryAtom,
-  activeNavAtom,
-  openChallengeAtom,
-  problemsAtom,
-} from '@/shared/store'
+import { useNavigate } from 'react-router-dom'
+import { useAtomValue } from 'jotai'
+import { appRoutes } from '@/app/routes'
+import { problemsAtom } from '@/shared/store'
 import {
   useClearCompletedTodosMutation,
   useCreateTodoMutation,
@@ -55,9 +52,7 @@ export function getDeadlinePresetDate(preset: Exclude<DeadlinePreset, 'clear'>):
 }
 
 export function useTodos() {
-  const setActiveNav = useSetAtom(activeNavAtom)
-  const setActiveCategory = useSetAtom(activeCategoryAtom)
-  const openChallenge = useSetAtom(openChallengeAtom)
+  const navigate = useNavigate()
   const problems = useAtomValue(problemsAtom)
 
   const { data: todos = [], isLoading, refetch } = useTodosQuery()
@@ -240,17 +235,14 @@ export function useTodos() {
     (challengeId: number, fallbackCategory?: string) => {
       const problem = problems.find((p) => p.id === challengeId)
       const categoryName = problem?.category ?? fallbackCategory ?? 'Arrays & Hashing'
-      setActiveNav('home')
-      setActiveCategory({ name: categoryName, isMarathon: false })
-      openChallenge(challengeId)
+      navigate(appRoutes.challenge(categoryName, challengeId, false))
     },
-    [openChallenge, problems, setActiveCategory, setActiveNav]
+    [navigate, problems]
   )
 
   const returnHome = useCallback(() => {
-    setActiveNav('home')
-    setActiveCategory(null)
-  }, [setActiveCategory, setActiveNav])
+    navigate(appRoutes.home())
+  }, [navigate])
 
   return {
     todos,
