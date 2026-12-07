@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useQueryClient } from '@tanstack/react-query'
+import { appRoutes } from '@/app/routes'
 import type { AIState } from '@/components/ui/smoothui/ai-core'
 import { useCreateCategoryMutation } from '@/shared/hooks/useWorkspaceQueries'
 import { QUERY_KEYS } from '@/shared/lib/queryClient'
@@ -228,6 +230,7 @@ export function useGenerationExecutor({
     setOverlayPhase(phase)
   }, [])
 
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const createCategoryMutation = useCreateCategoryMutation()
   const hydrateWorkspace = useSetAtom(hydrateWorkspaceAtom)
@@ -302,12 +305,23 @@ export function useGenerationExecutor({
 
   const openWorkspace = useCallback(() => {
     if (!generatedTarget) return
+    const firstQuestion = generatedQuestions[0]
     selectCategory({
       name: generatedTarget.name,
       isMarathon: generatedTarget.isMarathon,
-      startSolving: true,
+      startSolving: Boolean(firstQuestion),
     })
-  }, [generatedTarget, selectCategory])
+    if (firstQuestion) {
+      const matched = problems.find(
+        (p) => p.title.toLowerCase() === firstQuestion.title.toLowerCase()
+      )
+      if (matched) {
+        navigate(appRoutes.challenge(generatedTarget.name, matched.id, generatedTarget.isMarathon))
+        return
+      }
+    }
+    navigate(appRoutes.category(generatedTarget.name, generatedTarget.isMarathon))
+  }, [generatedQuestions, generatedTarget, navigate, problems, selectCategory])
 
   const persistDraftOutput = useCallback(
     async (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSetAtom } from 'jotai'
-import { activeCategoryAtom, activeNavAtom } from '@/shared/store'
+import { useNavigate } from 'react-router-dom'
+import { appRoutes } from '@/app/routes'
 import { aiClient } from '@/shared/services/aiClient'
 import {
   useAiConfigQuery,
@@ -77,8 +77,7 @@ function writeStoredEntries(items: PersistedApiKeyEntry[]): void {
 }
 
 export function useSettings() {
-  const setActiveNav = useSetAtom(activeNavAtom)
-  const setActiveCategory = useSetAtom(activeCategoryAtom)
+  const navigate = useNavigate()
 
   const { data: status, isLoading } = useAiConfigQuery()
   const saveMutation = useSaveAiConfigMutation()
@@ -346,9 +345,8 @@ export function useSettings() {
   )
 
   const returnHome = useCallback(() => {
-    setActiveNav('home')
-    setActiveCategory(null)
-  }, [setActiveCategory, setActiveNav])
+    navigate(appRoutes.home())
+  }, [navigate])
 
   return {
     status,

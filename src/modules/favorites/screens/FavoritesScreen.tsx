@@ -1,11 +1,8 @@
-import { useAtomValue, useSetAtom } from 'jotai'
+import { useNavigate } from 'react-router-dom'
+import { useAtomValue } from 'jotai'
 import { ArrowLeft, Bookmark, CheckCircle2, ChevronRight } from 'lucide-react'
-import {
-  activeCategoryAtom,
-  activeNavAtom,
-  openChallengeAtom,
-  problemsAtom,
-} from '@/shared/store'
+import { appRoutes } from '@/app/routes'
+import { problemsAtom } from '@/shared/store'
 import {
   useFavoritesQuery,
   useToggleFavoriteMutation,
@@ -18,27 +15,23 @@ interface FavoritesScreenProps {
 }
 
 export function FavoritesScreen({ onReturnHome }: FavoritesScreenProps) {
+  const navigate = useNavigate()
   const { data: favorites = [] } = useFavoritesQuery()
   const toggleFavoriteMutation = useToggleFavoriteMutation()
   const problems = useAtomValue(problemsAtom)
-  const openChallenge = useSetAtom(openChallengeAtom)
-  const setActiveNav = useSetAtom(activeNavAtom)
-  const setActiveCategory = useSetAtom(activeCategoryAtom)
 
   const handleBack = () => {
     if (onReturnHome) {
       onReturnHome()
     } else {
-      setActiveNav('home')
+      navigate(appRoutes.home())
     }
   }
 
   const handleOpenChallenge = (challengeId: number, fallbackCategory?: string) => {
     const problem = problems.find((p) => p.id === challengeId)
     const categoryName = problem?.category ?? fallbackCategory ?? 'Arrays & Hashing'
-    setActiveNav('home')
-    setActiveCategory({ name: categoryName, isMarathon: false })
-    openChallenge(challengeId)
+    navigate(appRoutes.challenge(categoryName, challengeId, false))
   }
 
   return (

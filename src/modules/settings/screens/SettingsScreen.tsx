@@ -29,6 +29,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { GeminiLogo } from '@/components/ui/gemini-logo'
 import { cn } from '@/lib/utils'
 import { SettingsScreenProps } from '../types'
 import { type StoredApiKeyEntry, useSettings } from '../hooks'
@@ -131,7 +132,10 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
               </span>
             </div>
           ) : (
-            <div className="text-[11px] text-[#666666] truncate">Google Gemini API</div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-[#8C8C8C] truncate">
+              <GeminiLogo size={12} />
+              <span className="truncate">Google Gemini API</span>
+            </div>
           )}
         </div>
 
@@ -155,7 +159,7 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
               type="button"
               onClick={() => void activateApiKey(entry)}
               disabled={isSaving || !entry.apiKey}
-              className="inline-flex items-center rounded-lg bg-white/[0.03] hover:bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-[#9A9A9A] hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"
+              className="inline-flex items-center rounded-lg squircle border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-[#A3A3A3] hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"
             >
               Set active
             </button>
@@ -167,7 +171,7 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
           <button
             type="button"
             onClick={() => copyApiKey(entry)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-lg squircle flex items-center justify-center hover:bg-white/[0.07] hover:text-white transition-colors cursor-pointer"
             title={isCopied ? 'Copied' : 'Copy API key'}
             aria-label="Copy API key"
           >
@@ -182,7 +186,7 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
             type="button"
             onClick={() => void testApiKey(entry)}
             disabled={isTesting}
-            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+            className="h-8 w-8 rounded-lg squircle flex items-center justify-center hover:bg-white/[0.07] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
             title="Verify API key connection"
             aria-label="Verify API key connection"
           >
@@ -195,7 +199,7 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
 
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer outline-none"
+              className="h-8 w-8 rounded-lg squircle flex items-center justify-center hover:bg-white/[0.07] hover:text-white transition-colors cursor-pointer outline-none"
               title="Key options"
               aria-label="Key options"
             >
@@ -205,18 +209,18 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
             <DropdownMenuContent
               align="end"
               sideOffset={6}
-              className="min-w-[155px] rounded-xl border border-white/[0.08] bg-[#1E1E22] p-1.5 text-[#E5E5E5] shadow-[0_16px_44px_rgba(0,0,0,0.75)]"
+              className="min-w-[165px]"
             >
               <DropdownMenuItem
                 onClick={() => openRenameModal(entry)}
-                className="rounded-lg px-2.5 py-2 flex items-center gap-2.5 text-xs text-[#D4D4D4] hover:text-white hover:bg-white/[0.06] data-[highlighted]:bg-white/[0.06]"
+                className="text-xs text-[#D4D4D4] hover:text-white"
               >
                 <Pencil className="h-3.5 w-3.5 text-[#8C8C8C]" />
                 <span>Rename key</span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => void deleteApiKey(entry)}
-                className="rounded-lg px-2.5 py-2 flex items-center gap-2.5 text-xs text-[#D4D4D4] hover:text-rose-400 hover:bg-white/[0.06] data-[highlighted]:bg-white/[0.06]"
+                className="text-xs text-[#D4D4D4] hover:text-rose-400"
               >
                 <Trash2 className="h-3.5 w-3.5 text-[#8C8C8C]" />
                 <span>Delete key</span>
@@ -233,8 +237,10 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
       <div className="max-w-5xl mx-auto w-full space-y-7">
         {/* Top Bar */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-white">API Keys</h1>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl font-bold tracking-tight text-white">API Keys</h1>
+            </div>
             <p className="text-xs text-[#8C8C8C] max-w-2xl leading-relaxed">
               AlgoVault uses Google Gemini to generate challenges, review your code, and power the Guide chat. Create an API key in{' '}
               <a
@@ -253,7 +259,7 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#E5E5E5] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg squircle bg-white px-3.5 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#E5E5E5] active:scale-[0.99] cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add API key</span>
@@ -293,25 +299,30 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
 
       {/* Add API Key Dialog */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="w-[min(92vw,580px)] sm:max-w-[580px] bg-[#1C1C1E] border-0 ring-0 text-[#E5E5E5] p-0 overflow-hidden shadow-[0_28px_90px_rgba(0,0,0,0.85)]">
-          <DialogHeader className="px-7 pt-6 pb-1">
-            <DialogTitle className="text-base font-semibold text-white">
-              Add API key
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#8C8C8C]">
-              Paste a Google Gemini API key and set it as active for AlgoVault.
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="w-[min(92vw,520px)] sm:max-w-[520px] p-7 gap-6">
+          <div className="flex flex-col items-center text-center gap-3 pt-1">
+            <div className="size-14 rounded-2xl border border-white/[0.08] bg-[#131315] flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
+              <GeminiLogo size={28} />
+            </div>
+            <DialogHeader className="items-center text-center gap-1">
+              <DialogTitle className="text-base font-semibold text-white">
+                Add Gemini API key
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#8C8C8C]">
+                Paste your Google Gemini API key to activate it for AlgoVault.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
-          <form onSubmit={handleAddSubmit} className="px-7 pb-6 pt-4 space-y-5">
+          <form onSubmit={handleAddSubmit} className="space-y-4">
             <div className="space-y-2">
               <label
                 htmlFor="key-name-input"
-                className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
               >
-                Key Label
+                Key label
               </label>
-              <div className="rounded-xl bg-[#131315] px-4 py-3">
+              <div className="h-11 rounded-xl squircle border border-white/[0.08] bg-[#131315] hover:border-white/[0.14] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10 px-4 flex items-center transition-all">
                 <input
                   id="key-name-input"
                   type="text"
@@ -326,11 +337,11 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
             <div className="space-y-2">
               <label
                 htmlFor="key-value-input"
-                className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
               >
-                Gemini API Key
+                Gemini API key
               </label>
-              <div className="rounded-xl bg-[#131315] px-4 py-3 flex items-center gap-3">
+              <div className="h-11 rounded-xl squircle border border-white/[0.08] bg-[#131315] hover:border-white/[0.14] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10 px-4 flex items-center gap-3 transition-all">
                 <input
                   id="key-value-input"
                   type={showKey ? 'text' : 'password'}
@@ -345,25 +356,25 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
                   aria-label={showKey ? 'Hide API key' : 'Show API key'}
                   className="text-[#737373] hover:text-white cursor-pointer shrink-0 transition-colors"
                 >
-                  {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            {formError && <p className="text-xs text-rose-400">{formError}</p>}
+            {formError && <p className="text-xs text-rose-400 pl-1">{formError}</p>}
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-3">
               <button
                 type="button"
                 onClick={closeAddModal}
-                className="h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-colors cursor-pointer"
+                className="h-9 rounded-xl squircle border border-white/[0.12] bg-transparent hover:bg-white/[0.06] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="h-9 rounded-lg bg-white hover:bg-[#E5E5E5] px-5 text-xs font-semibold text-[#111111] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+                className="h-9 rounded-xl squircle bg-white hover:bg-[#E5E5E5] active:scale-[0.99] px-5 text-xs font-semibold text-[#111111] transition-all cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>{isSaving ? 'Adding...' : 'Add key'}</span>
@@ -375,25 +386,30 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
 
       {/* Rename API Key Dialog */}
       <Dialog open={Boolean(renamingEntry)} onOpenChange={(open) => !open && closeRenameModal()}>
-        <DialogContent className="w-[min(92vw,460px)] sm:max-w-[460px] bg-[#1C1C1E] border-0 ring-0 text-[#E5E5E5] p-0 overflow-hidden shadow-[0_28px_90px_rgba(0,0,0,0.85)]">
-          <DialogHeader className="px-7 pt-6 pb-1">
-            <DialogTitle className="text-base font-semibold text-white">
-              Rename key
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#8C8C8C]">
-              Update the display label for {renamingEntry?.maskedSuffix}.
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="w-[min(92vw,440px)] sm:max-w-[440px] p-7 gap-6">
+          <div className="flex flex-col items-center text-center gap-3 pt-1">
+            <div className="size-12 rounded-2xl border border-white/[0.08] bg-[#131315] flex items-center justify-center">
+              <GeminiLogo size={24} />
+            </div>
+            <DialogHeader className="items-center text-center gap-1">
+              <DialogTitle className="text-base font-semibold text-white">
+                Rename key
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#8C8C8C]">
+                Update the display label for {renamingEntry?.maskedSuffix}.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
-          <form onSubmit={handleRenameSubmit} className="px-7 pb-6 pt-4 space-y-5">
+          <form onSubmit={handleRenameSubmit} className="space-y-4">
             <div className="space-y-2">
               <label
                 htmlFor="rename-key-input"
-                className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
               >
-                Key Label
+                Key label
               </label>
-              <div className="rounded-xl bg-[#131315] px-4 py-3">
+              <div className="h-11 rounded-xl squircle border border-white/[0.08] bg-[#131315] hover:border-white/[0.14] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10 px-4 flex items-center transition-all">
                 <input
                   id="rename-key-input"
                   type="text"
@@ -405,18 +421,18 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-3">
               <button
                 type="button"
                 onClick={closeRenameModal}
-                className="h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-colors cursor-pointer"
+                className="h-9 rounded-xl squircle border border-white/[0.12] bg-transparent hover:bg-white/[0.06] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!renameInput.trim()}
-                className="h-9 rounded-lg bg-white hover:bg-[#E5E5E5] px-5 text-xs font-semibold text-[#111111] transition-colors cursor-pointer disabled:opacity-45"
+                className="h-9 rounded-xl squircle bg-white hover:bg-[#E5E5E5] active:scale-[0.99] px-5 text-xs font-semibold text-[#111111] transition-all cursor-pointer disabled:opacity-45"
               >
                 Save
               </button>
@@ -436,7 +452,7 @@ export const SettingsScreen: FC<SettingsScreenProps> = () => {
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-6 right-6 z-50 rounded-xl bg-[#202024] px-4 py-3 shadow-[0_20px_60px_rgba(0,0,0,0.8)] min-w-[300px] max-w-[380px] flex items-start justify-between gap-3"
+            className="fixed bottom-6 right-6 z-50 rounded-2xl border border-white/[0.09] bg-[#1E1E23] px-4 py-3 shadow-[0_20px_60px_rgba(0,0,0,0.75)] min-w-[300px] max-w-[380px] flex items-start justify-between gap-3"
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <span className="mt-0.5 shrink-0">

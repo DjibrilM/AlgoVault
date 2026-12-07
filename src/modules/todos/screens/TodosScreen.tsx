@@ -167,16 +167,16 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
           <button
             type="button"
             onClick={openCreateDialog}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#E5E5E5] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg squircle bg-white px-3.5 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#E5E5E5] active:scale-[0.99] cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Activity</span>
           </button>
         </div>
 
-        {/* Restrained Monochrome Filter Bar */}
+        {/* Filter Bar */}
         <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-          <div className="flex items-center gap-1 rounded-lg bg-[#202020] p-1">
+          <div className="flex items-center gap-1 rounded-lg squircle bg-[#202020] p-1">
             {STATUS_OPTIONS.map((option) => {
               const active = statusFilter === option.id
               const count =
@@ -191,7 +191,7 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
                   type="button"
                   onClick={() => setStatusFilter(option.id)}
                   className={cn(
-                    'px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5',
+                    'px-3 py-1 rounded-md squircle text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5',
                     active
                       ? 'bg-white text-[#111111] font-semibold'
                       : 'text-[#8C8C8C] hover:text-white'
@@ -389,53 +389,65 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
 
       {/* Create Activity Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="w-[min(92vw,660px)] sm:max-w-[660px] max-h-[88vh] overflow-y-auto bg-[#1C1C1E] border-0 ring-0 text-[#E5E5E5] p-0 shadow-[0_28px_90px_rgba(0,0,0,0.85)]">
-          <DialogHeader className="px-7 pt-6 pb-1">
-            <DialogTitle className="text-base font-semibold text-white">
-              New Activity
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#8C8C8C]">
-              Create a study task with its priority level and target deadline.
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="w-[min(92vw,620px)] sm:max-w-[620px] max-h-[88vh] overflow-y-auto p-7 gap-5 scrollbar-thin">
+          <div className="flex flex-col items-center text-center gap-2.5 pt-1">
+            <div className="size-12 rounded-2xl border border-white/[0.08] bg-[#131315] flex items-center justify-center text-white">
+              <Calendar className="h-5 w-5" />
+            </div>
+            <DialogHeader className="items-center text-center gap-1">
+              <DialogTitle className="text-base font-semibold text-white">
+                New Activity
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#8C8C8C]">
+                Create a study task with its priority level and target deadline.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
-          <form onSubmit={handleSubmit} className="px-7 pb-6 pt-4 space-y-5">
-            {/* Unified Title & Notes Editor Surface */}
-            <div className="rounded-xl bg-[#131315] px-4 py-3.5 space-y-3">
-              <div className="space-y-1">
-                <label htmlFor="activity-title-input" className="sr-only">
-                  Activity Title
-                </label>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Title */}
+            <div className="space-y-2">
+              <label
+                htmlFor="activity-title-input"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
+              >
+                Activity title
+              </label>
+              <div className="h-11 rounded-xl squircle border border-white/[0.08] bg-[#131315] hover:border-white/[0.14] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10 px-4 flex items-center transition-all">
                 <input
                   id="activity-title-input"
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Activity title..."
-                  className="w-full bg-transparent border-0 text-[15px] font-medium text-white placeholder:text-[#525252] outline-none"
+                  placeholder="Review dynamic programming patterns..."
+                  className="w-full bg-transparent border-0 text-xs font-medium text-white placeholder:text-[#525252] outline-none"
                 />
               </div>
+            </div>
 
-              <div className="h-px bg-white/[0.05]" />
-
-              <div className="space-y-1">
-                <label htmlFor="activity-notes-input" className="sr-only">
-                  Notes
-                </label>
+            {/* Notes */}
+            <div className="space-y-2">
+              <label
+                htmlFor="activity-notes-input"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
+              >
+                Notes
+              </label>
+              <div className="rounded-2xl squircle border border-white/[0.08] bg-[#131315] hover:border-white/[0.14] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10 px-4 py-3 transition-all">
                 <textarea
                   id="activity-notes-input"
-                  rows={2}
+                  rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Add notes, edge cases to review, or target time (optional)..."
-                  className="w-full bg-transparent border-0 text-xs text-[#C4C4C4] placeholder:text-[#525252] outline-none resize-none leading-relaxed"
+                  className="w-full bg-transparent border-0 text-xs text-[#E5E5E5] placeholder:text-[#525252] outline-none resize-none leading-relaxed"
                 />
               </div>
             </div>
 
             {/* Importance Selector */}
             <div className="space-y-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block">
+              <span className="text-xs font-medium text-[#A3A3A3] block pl-1">
                 Importance
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -448,10 +460,10 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
                       type="button"
                       onClick={() => setImportance(level)}
                       className={cn(
-                        'rounded-xl p-3 text-left transition-all cursor-pointer space-y-1',
+                        'rounded-2xl border p-3 text-left transition-all cursor-pointer space-y-1',
                         selected
-                          ? 'bg-white text-[#111111]'
-                          : 'bg-[#131315] text-[#A3A3A3] hover:bg-[#18181B] hover:text-white'
+                          ? 'border-white bg-white text-[#111111]'
+                          : 'border-white/[0.07] bg-[#131315] text-[#A3A3A3] hover:border-white/[0.14] hover:text-white'
                       )}
                     >
                       <div className="flex items-center gap-2 text-xs font-semibold">
@@ -481,7 +493,7 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
             <div className="space-y-2">
               <label
                 htmlFor="activity-deadline-trigger"
-                className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
               >
                 Deadline
               </label>
@@ -497,9 +509,9 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
             <div className="space-y-2">
               <label
                 htmlFor="activity-challenge-select"
-                className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
               >
-                Linked Challenge <span className="normal-case font-normal">(optional)</span>
+                Linked challenge <span className="font-normal text-[#737373]">(optional)</span>
               </label>
               <select
                 id="activity-challenge-select"
@@ -507,7 +519,7 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
                 onChange={(e) =>
                   handleSelectChallenge(e.target.value ? Number(e.target.value) : null)
                 }
-                className="h-10 w-full rounded-xl border-0 bg-[#131315] hover:bg-[#17171A] px-3.5 text-xs text-[#D4D4D4] outline-none cursor-pointer transition-colors"
+                className="h-11 w-full rounded-xl squircle border border-white/[0.08] bg-[#131315] hover:border-white/[0.14] focus:border-white/25 focus:ring-2 focus:ring-white/10 px-4 text-xs text-[#E5E5E5] outline-none cursor-pointer transition-all"
               >
                 <option value="">No linked challenge</option>
                 {problems.map((problem) => (
@@ -518,20 +530,20 @@ export function TodosScreen({ onReturnHome }: TodosScreenProps) {
               </select>
             </div>
 
-            {formError && <p className="text-xs text-rose-400">{formError}</p>}
+            {formError && <p className="text-xs text-rose-400 pl-1">{formError}</p>}
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-3">
               <button
                 type="button"
                 onClick={closeCreateDialog}
-                className="h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-colors cursor-pointer"
+                className="h-9 rounded-xl squircle border border-white/[0.12] bg-transparent hover:bg-white/[0.06] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isAdding || (!title.trim() && selectedChallengeId === null)}
-                className="h-9 rounded-lg bg-white hover:bg-[#E5E5E5] px-5 text-xs font-semibold text-[#111111] transition-colors cursor-pointer disabled:opacity-45 inline-flex items-center gap-1.5"
+                className="h-9 rounded-xl squircle bg-white hover:bg-[#E5E5E5] active:scale-[0.99] px-5 text-xs font-semibold text-[#111111] transition-all cursor-pointer disabled:opacity-45 inline-flex items-center gap-1.5"
               >
                 {isAdding && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>{isAdding ? 'Saving...' : 'Save Activity'}</span>

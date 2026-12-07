@@ -387,58 +387,33 @@ export function ProfileScreen({
 
       {/* Edit Profile Modal */}
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
-        <DialogContent className="w-[min(92vw,600px)] sm:max-w-[600px] max-h-[90vh] overflow-y-auto scrollbar-thin bg-[#1C1C1E] border-0 ring-0 text-[#E5E5E5] p-0 shadow-[0_28px_90px_rgba(0,0,0,0.85)]">
-          <DialogHeader className="px-7 pt-6 pb-1">
-            <DialogTitle className="text-base font-semibold text-white">
-              Edit profile
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#8C8C8C]">
-              Update your display name, bio, or avatar.
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="w-[min(92vw,580px)] sm:max-w-[580px] max-h-[90vh] overflow-y-auto scrollbar-thin p-7 gap-5">
+          <div className="flex flex-col items-center text-center gap-3 pt-1">
+            {(() => {
+              const previewAvatar = getAvatarById(editAvatarId)
+              return previewAvatar ? (
+                <div className="size-16 rounded-full overflow-hidden ring-2 ring-white/25 ring-offset-2 ring-offset-[#1C1C1E] bg-[#131315] shadow-lg">
+                  <img
+                    src={previewAvatar.src}
+                    alt={previewAvatar.label}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ) : null
+            })()}
+            <DialogHeader className="items-center text-center gap-1">
+              <DialogTitle className="text-base font-semibold text-white">
+                Edit profile
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#8C8C8C]">
+                Update your display name, bio, or avatar.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
-          <form onSubmit={(e) => void handleSaveEdit(e)} className="px-7 pb-6 pt-4 space-y-5">
+          <form onSubmit={(e) => void handleSaveEdit(e)} className="space-y-4">
             <div className="space-y-2">
-              <label
-                htmlFor="edit-profile-name"
-                className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block"
-              >
-                Display Name
-              </label>
-              <div className="rounded-xl bg-[#131315] border border-white/[0.06] focus-within:border-white/[0.18] focus-within:ring-1 focus-within:ring-white/[0.06] transition-all px-4 py-2.5">
-                <input
-                  id="edit-profile-name"
-                  type="text"
-                  maxLength={60}
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-transparent text-sm text-white outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label
-                htmlFor="edit-profile-bio"
-                className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block"
-              >
-                Bio
-              </label>
-              <div className="rounded-xl bg-[#131315] border border-white/[0.06] focus-within:border-white/[0.18] focus-within:ring-1 focus-within:ring-white/[0.06] transition-all px-4 py-2.5">
-                <input
-                  id="edit-profile-bio"
-                  type="text"
-                  maxLength={140}
-                  value={editBio}
-                  onChange={(e) => setEditBio(e.target.value)}
-                  placeholder="Practicing algorithms & data structures"
-                  className="w-full bg-transparent text-sm text-white placeholder:text-[#525252] outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#737373] block">
+              <span className="text-xs font-medium text-[#A3A3A3] block pl-1">
                 Avatar
               </span>
               <AvatarPickerGrid
@@ -447,18 +422,57 @@ export function ProfileScreen({
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="space-y-2">
+              <label
+                htmlFor="edit-profile-name"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
+              >
+                Display name
+              </label>
+              <div className="h-11 rounded-xl squircle bg-[#131315] border border-white/[0.08] hover:border-white/[0.14] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10 transition-all px-4 flex items-center">
+                <input
+                  id="edit-profile-name"
+                  type="text"
+                  maxLength={60}
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full bg-transparent text-xs font-medium text-white outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="edit-profile-bio"
+                className="text-xs font-medium text-[#A3A3A3] block pl-1"
+              >
+                Bio
+              </label>
+              <div className="h-11 rounded-xl squircle bg-[#131315] border border-white/[0.08] hover:border-white/[0.14] focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10 transition-all px-4 flex items-center">
+                <input
+                  id="edit-profile-bio"
+                  type="text"
+                  maxLength={140}
+                  value={editBio}
+                  onChange={(e) => setEditBio(e.target.value)}
+                  placeholder="Practicing algorithms & data structures"
+                  className="w-full bg-transparent text-xs text-white placeholder:text-[#525252] outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-3">
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="rounded-lg px-3.5 py-2 text-xs font-medium text-[#A3A3A3] hover:text-white transition-colors cursor-pointer"
+                className="h-9 rounded-xl squircle border border-white/[0.12] bg-transparent hover:bg-white/[0.06] px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSavingProfile || !editName.trim()}
-                className="rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:bg-[#E5E5E5] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-9 rounded-xl squircle bg-white hover:bg-[#E5E5E5] active:scale-[0.99] px-5 text-xs font-semibold text-[#111111] transition-all cursor-pointer disabled:opacity-50"
               >
                 {isSavingProfile ? 'Saving…' : 'Save'}
               </button>
@@ -469,16 +483,16 @@ export function ProfileScreen({
 
       {/* Share Profile Card Dialog */}
       <Dialog open={isShareOpen} onOpenChange={setIsShareOpen}>
-        <DialogContent className="bg-[#1B1B1E] border-white/[0.08] text-[#E5E5E5] sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-white">Share profile card</DialogTitle>
-            <DialogDescription className="text-[#8C8C8C]">
+        <DialogContent className="sm:max-w-2xl p-7 gap-5">
+          <DialogHeader className="pr-10">
+            <DialogTitle className="text-base font-semibold text-white">Share profile card</DialogTitle>
+            <DialogDescription className="text-xs text-[#8C8C8C]">
               Copy or download your AlgoVault progress card to share on social media.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="rounded-xl border border-white/[0.08] bg-[#121214] overflow-hidden aspect-[940/500] flex items-center justify-center">
+          <div className="space-y-5">
+            <div className="rounded-[20px] border border-white/[0.08] bg-[#121214] overflow-hidden aspect-[940/500] flex items-center justify-center">
               {isRenderingShare || !sharePreview ? (
                 <span className="text-xs text-[#737373]">Rendering card preview...</span>
               ) : (
@@ -490,12 +504,12 @@ export function ProfileScreen({
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={handleCopyShareImage}
                 disabled={!sharePreview || isRenderingShare}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-50 px-3.5 py-2 text-xs font-medium text-[#E5E5E5] hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 rounded-xl squircle border border-white/[0.12] bg-transparent hover:bg-white/[0.06] disabled:opacity-50 px-4 text-xs font-medium text-[#D4D4D4] hover:text-white transition-all cursor-pointer"
               >
                 {copyStatus === 'copied' ? (
                   <Check className="h-3.5 w-3.5 text-[#39d353]" />
@@ -509,7 +523,7 @@ export function ProfileScreen({
                 type="button"
                 onClick={handleDownloadShareImage}
                 disabled={!sharePreview || isRenderingShare}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:bg-[#E5E5E5] disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 rounded-xl squircle bg-white hover:bg-[#E5E5E5] active:scale-[0.99] px-5 text-xs font-semibold text-[#111111] disabled:opacity-50 transition-all cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Download PNG</span>
